@@ -59,7 +59,6 @@ tabs = st.tabs([
     "📊 Vista General",
     "🔎 Filtros y Exploración",
     "🔥 Oportunidades (Ranking Comercial)",
-    "📈 Análisis por Categoría",
 ])
 
 
@@ -83,44 +82,30 @@ with tabs[0]:
 
     st.divider()
 
-    # --- Histograma de Ratings ---
-    st.subheader("Distribución de Ratings")
+    # --- Top 4 categorías más frecuentes ---
+    st.subheader("🍝 Top 4 categorías más frecuentes")
 
-    fig_hist = px.histogram(
-        df,
-        x="rating",
-        nbins=20,
-        title="Histograma de Ratings",
-        labels={"rating": "Rating"},
-        color_discrete_sequence=["#4a90e2"],
-    )
-    fig_hist.update_layout(height=400, bargap=0.05)
-    st.plotly_chart(fig_hist, use_container_width=True)
-
-    st.subheader("Categorías más frecuentes")
-    
     cat_counts = (
         df["categoria"]
         .value_counts()
         .reset_index()
         .rename(columns={"index": "categoria", "categoria": "cantidad"})
-        )
+    )
 
-# Asegurar consistencia de columnas
+    # asegurar nombres
     cat_counts.columns = ["categoria", "cantidad"]
 
     fig_cat = px.bar(
-        cat_counts.head(20),
+        cat_counts.head(4),
         x="categoria",
         y="cantidad",
         color="cantidad",
         color_continuous_scale="Blues",
-        title="Top 20 categorías más presentes",
-        )
+        title="Top 4 categorías con más locales",
+    )
 
-    fig_cat.update_layout(xaxis_tickangle=45, height=450)
+    fig_cat.update_layout(xaxis_tickangle=0, height=400)
     st.plotly_chart(fig_cat, use_container_width=True)
-
 
 
 # =====================================================================
@@ -157,7 +142,6 @@ with tabs[1]:
     st.dataframe(df_f, use_container_width=True, height=620)
 
 
-
 # =====================================================================
 # TAB 3 — OPORTUNIDADES COMERCIALES
 # =====================================================================
@@ -182,43 +166,3 @@ with tabs[2]:
     )
 
     st.dataframe(oportunidades, use_container_width=True, height=650)
-
-
-
-# =====================================================================
-# TAB 4 — ANÁLISIS POR CATEGORÍA
-# =====================================================================
-with tabs[3]:
-
-    st.header("📈 Análisis por Categoría")
-
-    df_cat = (
-        df.groupby("categoria")
-        .agg(
-            cantidad=("nombre", "count"),
-            rating_prom=("rating", "mean"),
-        )
-        .reset_index()
-    )
-
-    fig1 = px.bar(
-        df_cat,
-        x="categoria",
-        y="cantidad",
-        title="Cantidad de locales por categoría",
-        color="cantidad",
-        color_continuous_scale="Blues",
-    )
-    fig1.update_layout(xaxis_tickangle=45, height=500)
-    st.plotly_chart(fig1, use_container_width=True)
-
-    fig2 = px.bar(
-        df_cat,
-        x="categoria",
-        y="rating_prom",
-        title="Rating promedio por categoría",
-        color="rating_prom",
-        color_continuous_scale="Viridis",
-    )
-    fig2.update_layout(xaxis_tickangle=45, height=500)
-    st.plotly_chart(fig2, use_container_width=True)
